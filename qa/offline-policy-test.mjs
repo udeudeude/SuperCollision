@@ -20,7 +20,7 @@ console.log('Offline download policy checks passed');
 
 // Regression guard: a server error must not silently resurrect a stale page.
 const worker=readFileSync(new URL('../lab-sw.js',import.meta.url),'utf8');
-assert.match(worker,/fetch\\(request,\\{cache:'reload'\\}\\)/);
-assert.match(worker,/return request.mode==='navigate'\\?cleanNavigationResponse\\(fresh\\):fresh/);
-assert.match(worker,/catch\\(error\\)\\{[\\s\\S]*?if\\(saved\\)return request.mode==='navigate'/);
-assert.doesNotMatch(worker,/if\\(fresh\\.ok\\)return cleanNavigationResponse\\(fresh\\)/);
+assert.match(worker,/fetch\(request,\{cache:'reload'\}\)/);
+assert.match(worker,/return request.mode==='navigate'\?cleanNavigationResponse\(fresh\):fresh/);
+assert.match(worker,/catch\(error\)\{[\s\S]*?if\(saved\)return request.mode==='navigate'/);
+assert.doesNotMatch(worker,/if\(fresh\.ok\)return cleanNavigationResponse\(fresh\)/);
