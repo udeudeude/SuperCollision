@@ -230,13 +230,14 @@ function setup(){
   try{items=await allSounds()}catch(error){list.textContent='Library unavailable: '+error.message;return}
   if(id!==token)return;
   const text=search.value.toLowerCase().trim(),kind=filter.value;
+  $('acquire-heading').textContent='YOUR LIBRARY · '+items.length+' SAVED';
   const matching=items.filter(item=>{
    if(kind==='favorite'){if(!item.favorite)return false}else if(kind!=='all'&&kindOf(item)!==kind)return false;
    return [item.name,item.source,item.origin?.creator,item.origin?.license].filter(Boolean).join(' ').toLowerCase().includes(text);
   }).sort((a,b)=>Number(b.created||0)-Number(a.created||0));
   list.replaceChildren();
   if(!matching.length){
-   list.append(create('p','acquire-empty',items.length?'No matching sounds.':'Your library is empty. Use Instruments & Code or Recordings & Samples to make or find one.'));
+   list.append(create('p','acquire-empty',items.length?'No saved sounds match these filters. Clear the search or choose ALL SOUNDS.':'Nothing saved on this device yet. Save an instrument from Instruments & Code, or record/import audio from Recordings & Samples.'));
    return;
   }
   for(const item of matching){
