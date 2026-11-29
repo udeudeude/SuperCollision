@@ -8,6 +8,19 @@ body > header.sc-code-header{
  border:2px solid var(--sc-line,#9a815f)!important;
  box-shadow:none!important;
 }
+/* Match the original Code Moog masthead on every surface. The Sounds
+   palette uses different generic panel/plate colors, so do not inherit
+   those colors for the shared masthead or its design selector. */
+body[data-theme=moog] > header.sc-code-header{
+ background:#32281f!important;
+ border-color:#9a815f!important;
+}
+body[data-theme=moog] > header.sc-code-header .theme-strip{
+ background:#2d251e!important;
+}
+body[data-theme=moog] > header.sc-code-header #theme-choice{
+ background:transparent!important;
+}
 body > header.sc-code-header::before,body > header.sc-code-header::after{content:none!important}
 body > header.sc-code-header .identity-art{width:29px!important;height:29px!important;flex:none!important;display:block!important;overflow:visible!important}
 body > header.sc-code-header .identity-art .art{display:none}
