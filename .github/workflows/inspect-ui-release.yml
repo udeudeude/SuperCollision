@@ -2,7 +2,7 @@ name: Inspect v2.9.7 UI publication
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/inspect-ui-release.yml']
+    paths: ['.github/workflows/inspect-ui-release.yml', 'qa/offline-policy-test.mjs']
 permissions:
   actions: read
   issues: write
