@@ -649,3 +649,19 @@ body[data-sc-surface=sounds] #lab-demo-controls>.bench-visual .bench-visual-adju
  padding:4px 9px!important;font-size:10px!important;
  border-radius:4px!important;
 }
+
+/* Workspaces are mutually exclusive: inactive instrument controls must never
+   remain visible behind Recordings or Library. */
+body[data-sc-surface=sounds] #lab-setup[hidden],
+body[data-sc-surface=sounds] #bench-sample-workspace[hidden],
+body[data-sc-surface=sounds] #bench-library-workspace[hidden],
+body[data-sc-surface=sounds] #bench-acquire-overlay[hidden]{
+ display:none!important;
+}
+body[data-sc-surface=sounds] #bench-library-workspace:not([hidden]){
+ display:flex!important;flex-direction:column!important;
+ min-height:0!important;overflow-y:auto!important;
+}
+body[data-sc-surface=sounds] #bench-library-workspace #acquire-list{
+ flex:1 1 auto;min-height:0;overflow-y:auto;
+}
