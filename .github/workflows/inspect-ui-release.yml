@@ -1,0 +1,34 @@
+name: Inspect v2.9.7 UI publication
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-ui-release.yml']
+permissions:
+  actions: read
+  issues: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish workflow failure details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          repo=os.environ['GH_REPO']
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True))
+          runs=api(f'repos/{repo}/actions/workflows/publish-ui.yml/runs?branch=main&per_page=8')['workflow_runs']
+          lines=['v2.9.7 UI publisher diagnostic']
+          for run in runs:
+              lines.append(f"Run {run['id']}: {run['status']} / {run['conclusion']} / {run['head_sha'][:10]}")
+              if run['conclusion'] in ('failure','cancelled','timed_out'):
+                  jobs=api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")['jobs']
+                  for job in jobs:
+                      for step in job.get('steps',[]):
+                          if step['conclusion']=='failure':lines.append(f"  Failed: {job['name']} / {step['name']} (job {job['id']})")
+          subprocess.run(['gh','issue','create','--repo',repo,'--title','v2.9.7 UI publication diagnostic','--body','\n'.join(lines)],check=True)
+          print('\n'.join(lines))
+          PY
