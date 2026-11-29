@@ -68,47 +68,31 @@ self.addEventListener('fetch', event => {
     const pointer = await getPointer();
     const pack = pointer ? await caches.open(pointer.name) : null;
 
-    // Refresh only ordinary small interface files when online, otherwise an
-    // older explicitly installed pack keeps serving stale menu scripts/styles
-    // even when the HTML navigation itself was freshly fetched.
-    // NEVER automatically refresh WebAssembly, sound samples, or the large
-    // 1.5 MB language catalog. Those remain opt-in.
+    // Online-first for interface documents and small assets. The installed
+    // offline package is a fallback ONLY when the network is unavailable,
+    // never a substitute for a server error or an older HTTP cache entry.
+    // Large runtime files and samples remain strictly opt-in.
     const relativePath=url.pathname.slice(scope.pathname.length);
     const smallInterfaceFile=relativePath &&
       !relativePath.includes('/') &&
       !/^language-catalog\.json$/.test(relativePath) &&
       /\.(?:mjs|js|css|webmanifest|svg)$/.test(relativePath);
-    if(smallInterfaceFile) {
-      const stored=pack&&await pack.match(request,{ignoreSearch:true});
-      if(self.navigator?.onLine===false&&stored)return stored;
-      try {
-        const fresh=await fetch(request);
-        if(fresh.ok)return fresh;
-      }catch{}
-      if(stored)return stored;
-      return Response.error();
-    }
-
-    // iOS Safari may terminate and restart the worker between page visits.
-    // The offline entrypoint must be retrievable before any network attempt.
-    // An offline navigator hint skips an unnecessary network navigation.
-    if (request.mode === 'navigate') {
-      // Only the main Code entrypoint may fall back to cached index.html.
-      // Returning the Code app for /librivox-explorer.html or another
-      // workspace produces a nested, incorrect application on iPhone Safari.
-      const isCodeEntrypoint = relativePath === '' || relativePath === 'index.html';
-      const saved = pack && (
-        await pack.match(request, {ignoreSearch: true}) ||
-        (isCodeEntrypoint ? await pack.match(new URL('./index.html', scope).href) : null)
-      );
-      if (saved && self.navigator?.onLine === false) return cleanNavigationResponse(saved);
-      try {
-        const fresh = await fetch(request, {cache: 'reload'});
-        if (fresh.ok) return cleanNavigationResponse(fresh);
-      } catch {}
-      if (saved) return cleanNavigationResponse(saved);
-      // No complete offline pack, no unsafe fallback to a partial version.
-      return Response.error();
+    if(request.mode==='navigate' || smallInterfaceFile){
+      const isCodeEntrypoint=relativePath==='' || relativePath==='index.html';
+      const saved=pack && (await pack.match(request,{ignoreSearch:true}) ||
+        (request.mode==='navigate' && isCodeEntrypoint
+          ? await pack.match(new URL('./index.html',scope).href) : null));
+      if(self.navigator?.onLine===false && saved)
+        return request.mode==='navigate'?cleanNavigationResponse(saved):saved;
+      try{
+        const fresh=await fetch(request,{cache:'reload'});
+        // A server error is not evidence of being offline. Do not conceal
+        // deployment failures behind a stale page.
+        return request.mode==='navigate'?cleanNavigationResponse(fresh):fresh;
+      }catch(error){
+        if(saved)return request.mode==='navigate'?cleanNavigationResponse(saved):saved;
+        return Response.error();
+      }
     }
 
     if (pack) {
