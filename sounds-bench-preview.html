@@ -251,7 +251,7 @@ document.addEventListener('touchmove',event=>{
  // slots into one SAVE CODE action. The existing controls retain handlers.
  const runControl=document.createElement('button');runControl.type='button';runControl.id='bench-run';runControl.textContent='▶ RUN';
  runControl.setAttribute('aria-label','Run the current instrument');
- runControl.addEventListener('click',()=>document.getElementById('lab-tone-play')?.click());
+ runControl.addEventListener('click',()=>document.getElementById('lab-engine')?.click());
  const selectedControl=document.createElement('button');selectedControl.type='button';selectedControl.id='bench-selected';selectedControl.textContent='SELECTED';selectedControl.disabled=true;
  selectedControl.title='Selection playback is not available in Sounds';
  playActions.append(runControl,selectedControl);
