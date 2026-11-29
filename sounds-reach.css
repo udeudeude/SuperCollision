@@ -628,3 +628,24 @@ body.is-recording #bench-record-timer{
 #lab-demo-controls .bench-compact-control input[type=range]:disabled{
  opacity:.92!important;filter:none!important;
 }
+
+/* Code's six transport slots, with REC + SAVE replaced by one SAVE CODE. */
+body[data-sc-surface=sounds] #bench-bottom-play .sc-transport-row{
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:6px!important;
+}
+body[data-sc-surface=sounds] #bench-bottom-play .sc-transport-row > button{
+ min-height:49px!important;padding:6px 2px!important;
+ font:800 clamp(10px,2.7vw,15px)/1.15 ui-monospace,monospace!important;
+}
+body[data-sc-surface=sounds] #bench-run{grid-column:span 1;background:#755232!important;color:#231e18!important}
+body[data-sc-surface=sounds] #bench-selected{grid-column:span 1}
+body[data-sc-surface=sounds] #lab-tone-stop{grid-column:span 1}
+body[data-sc-surface=sounds] #lab-engine{grid-column:span 1}
+body[data-sc-surface=sounds] #lab-tone-save{grid-column:span 2;white-space:nowrap!important}
+body[data-sc-surface=sounds] #lab-demo-controls>.bench-visual .bench-visual-adjust{
+ grid-row:1!important;align-self:center!important;
+ min-width:0!important;min-height:34px!important;height:34px!important;
+ padding:4px 9px!important;font-size:10px!important;
+ border-radius:4px!important;
+}
