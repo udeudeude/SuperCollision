@@ -9,6 +9,14 @@ import { chromium } from 'playwright';
 const root = process.env.SC_QA_SITE_DIR
   ? path.resolve(process.env.SC_QA_SITE_DIR)
   : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const {version: releaseVersion} = JSON.parse(await readFile(path.join(sourceRoot, 'app-version.json'), 'utf8'));
+const expectedSoundsURL = url => {
+  const parsed = new URL(url);
+  return parsed.pathname.endsWith('/sounds-bench-preview.html') &&
+    parsed.searchParams.get('release') === releaseVersion &&
+    parsed.searchParams.has('navigation') && parsed.hash === '#play';
+};
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
@@ -66,7 +74,7 @@ try {
       });
       const where = theme + ' at ' + width + 'px';
       assert.equal(state.title, 'SuperCollision', where + ': page name changed');
-      assert.equal(state.versionText, 'v2.9.6', where + ': correct version is beside title');
+      assert.equal(state.versionText, 'v' + releaseVersion, where + ': correct version is beside title');
       assert.ok(state.versionVisible, where + ': version hidden on small screen');
       assert.ok(state.titleScroll <= state.titleWidth + 1, where +
         ': title clipped (' + state.titleScroll + 'px text vs ' + state.titleWidth + 'px available)');
@@ -87,7 +95,7 @@ try {
           where + ': obsolete recorder must not overlay Code');
         await page.locator('#code').fill('// Navigation must preserve unsaved Code edits');
         await page.locator('#sounds-open').click();
-        await page.waitForURL('**/sounds-bench-preview.html?release=2.9.6&navigation=*#play');
+        await page.waitForURL(expectedSoundsURL);
         assert.equal(await page.locator('.bench-tabs').isVisible(), true,
           where + ': integrated Sounds did not open');
         assert.equal(await page.locator('#lab-setup').isVisible(), true,
@@ -100,7 +108,7 @@ try {
         assert.equal(await page.locator('#theme-choice').inputValue(), 'bauhaus',
           where + ': LibriVox lost shared design');
         await page.goBack();
-        await page.waitForURL('**/sounds-bench-preview.html?release=2.9.6&navigation=*#play');
+        await page.waitForURL(expectedSoundsURL);
         // Sounds may add a hash-history entry during initialization. Traverse
         // real browser history until Code, rather than assuming one entry.
         for (let back = 0; back < 4 && !new URL(page.url()).pathname.match(/\/(?:index\.html)?$/); back++) {
@@ -118,7 +126,7 @@ try {
     }
     await context.close();
   }
-  console.log('Header/navigation checks passed: v2.9.6 beside full title, unified Sounds link, saved Code preserved, eight themes at three phone widths.');
+  console.log(`Header/navigation checks passed: v${releaseVersion} beside full title, unified Sounds link, saved Code preserved, eight themes at three phone widths.`);
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
