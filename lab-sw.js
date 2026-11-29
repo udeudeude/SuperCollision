@@ -75,8 +75,8 @@ self.addEventListener('fetch', event => {
     const relativePath=url.pathname.slice(scope.pathname.length);
     const smallInterfaceFile=relativePath &&
       !relativePath.includes('/') &&
-      !/^language-catalog\\.json$/.test(relativePath) &&
-      /\\.(?:mjs|js|css|webmanifest|svg)$/.test(relativePath);
+      !/^language-catalog\.json$/.test(relativePath) &&
+      /\.(?:mjs|js|css|webmanifest|svg)$/.test(relativePath);
     if(request.mode==='navigate' || smallInterfaceFile){
       const isCodeEntrypoint=relativePath==='' || relativePath==='index.html';
       const saved=pack && (await pack.match(request,{ignoreSearch:true}) ||
