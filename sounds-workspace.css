@@ -963,17 +963,7 @@ body[data-sc-surface=sounds]{
 body[data-sc-surface=sounds] :is(header,.bench-tabs,main>section.bench-panel,#bench-acquire-overlay){
  color:var(--bench-text);
 }
-body[data-sc-surface=sounds] header{
- border:1px solid var(--bench-hairline)!important;
- background:var(--sc-panel,#302820)!important;
- padding:7px 11px!important;
-}
-body[data-sc-surface=sounds] header h1{
- font-family:var(--sc-font-head,ui-monospace,monospace)!important;
- font-size:clamp(14px,3.8vw,18px)!important;
- font-weight:750!important;
- letter-spacing:.045em!important;
-}
+/* The masthead is owned by supercollision-header.css on every surface. */
 body[data-sc-surface=sounds] .bench-tabs{gap:6px!important}
 body[data-sc-surface=sounds] .bench-tabs button{
  border:1px solid var(--bench-hairline)!important;
