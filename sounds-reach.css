@@ -499,7 +499,7 @@ body.is-recording #bench-record-timer{
  border:1px solid #b46a5d!important;
 }
 #bench-bottom-play #lab-tone-stop:disabled{
- opacity:.4!important;border-color:var(--sc-line,#71664d)!important;
+ opacity:.4!important;
 }
 #bench-bottom-play #lab-tone-stop:not(:disabled):active{
  background:#a64a3c!important;color:white!important;
