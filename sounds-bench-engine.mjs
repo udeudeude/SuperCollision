@@ -7,7 +7,7 @@ import {readPcmWaveForNativeBuffer} from './sounds-pcm-ingest.mjs';
 import {REGION_DEFINITIONS,regionPlayCommand,regionLiveSource,stopRegionCommand,sampleInstrumentSource,validateRegion,DEMO_MARKER} from './sounds-sampler.mjs';
 import {waveformPeaks,waveformDragRegion} from './sounds-waveform.mjs';
 import {demoSynthSource,toneControls,toneDefaults,normalizeToneSettings,tuningOptions,notesForTuning} from './sounds-bench-tone.mjs';
-import {installToneVisuals} from './sounds-bench-visuals.mjs?v=2.8.1';
+import {installToneVisuals} from './sounds-bench-visuals.mjs?v=2.9.15';
 import {linkedControlAtCursor,controlTextRange} from './sounds-bench-links.mjs?v=2.8.1';
 const $=id=>document.getElementById(id);
 const status=$('lab-status'),log=$('lab-log'),sound=$('lab-sound'),engine=$('lab-engine');
