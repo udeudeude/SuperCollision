@@ -30,7 +30,7 @@ body[data-theme=moog] .sc-shared-transport > .sc-transport-run,body[data-sc-surf
 body[data-theme=moog] .sc-shared-transport > .sc-transport-power,body[data-sc-surface=sounds][data-theme=moog] #bench-bottom-play .sc-shared-transport > .sc-transport-power{
  border:2px solid #c19d68!important;
 }
-body[data-theme] .sc-shared-transport > button,body[data-sc-surface=sounds] #bench-bottom-play .sc-shared-transport > button:disabled{
+body[data-theme] .sc-shared-transport > button:disabled,body[data-sc-surface=sounds] #bench-bottom-play .sc-shared-transport > button:disabled{
  opacity:.4!important;
 }
 body[data-theme] .sc-shared-transport > .sc-transport-save-code,body[data-sc-surface=sounds] #bench-bottom-play .sc-shared-transport > .sc-transport-save-code{
