@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./sounds-workspace.css?v=2.9.10">
 <link rel="stylesheet" href="./sound-surfaces-design.css?v=20261127-exact-code-header">
 <link rel="stylesheet" href="./sounds-reach.css?v=2.9.10">
+<link rel="stylesheet" href="./supercollision-transport.css?v=2.9.11">
 <script type="module" src="./sound-surfaces-theme.mjs?v=20261127-exact-code-header"></script>
 
 <script>
@@ -209,7 +210,7 @@ document.addEventListener('touchmove',event=>{
  dock.append(playDock,sampleDock,libraryDock);main.append(dock);
  const originalSlot=document.createElement('div');originalSlot.id='bench-original-dock-slot';
  const sampleSelectorRow=document.createElement('div');sampleSelectorRow.id='bench-sample-select-row';
- const playActions=document.createElement('div');playActions.className='bench-reach-primary sc-transport-row';
+ const playActions=document.createElement('div');playActions.className='bench-reach-primary sc-transport-row sc-shared-transport';
  const sampleActions=document.createElement('div');sampleActions.className='bench-reach-primary';
  const sampleControls=document.createElement('div');sampleControls.id='bench-sample-transport';
  sampleControls.className='bench-reach-primary';sampleControls.hidden=true;
@@ -255,7 +256,7 @@ document.addEventListener('touchmove',event=>{
  playDock.append(playActions);
  // Use the same six-slot transport order as Code, combining its final two
  // slots into one SAVE CODE action. The existing controls retain handlers.
- const runControl=document.createElement('button');runControl.type='button';runControl.id='bench-run';runControl.textContent='▶ RUN';
+ const runControl=document.createElement('button');runControl.type='button';runControl.id='bench-run';runControl.innerHTML='<svg class="transport-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 1.2L10.5 6L2.5 10.8Z" fill="currentColor"/></svg>RUN';runControl.className='sc-transport-run';
  runControl.setAttribute('aria-label','Run the current instrument');
  runControl.addEventListener('click',()=>document.getElementById('lab-engine')?.click());
  const selectedControl=document.createElement('button');selectedControl.type='button';selectedControl.id='bench-selected';selectedControl.textContent='SELECTED';selectedControl.disabled=true;
