@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#161817">
 
 
-<title>Instrument Bench · SuperCollision v2.9.14</title>
-<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.14">
+<title>Instrument Bench · SuperCollision v2.9.15</title>
+<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.15">
 <link rel="stylesheet" href="./sound-surfaces-design.css?v=20261127-exact-code-header">
-<link rel="stylesheet" href="./sounds-reach.css?v=2.9.14">
-<link rel="stylesheet" href="./supercollision-transport.css?v=2.9.14">
+<link rel="stylesheet" href="./sounds-reach.css?v=2.9.15">
+<link rel="stylesheet" href="./supercollision-transport.css?v=2.9.15">
 <script type="module" src="./sound-surfaces-theme.mjs?v=20261127-exact-code-header"></script>
 
 <script>
@@ -72,7 +72,7 @@ document.addEventListener('gesturechange',event=>{
 document.addEventListener('touchmove',event=>{
  if(event.touches.length>1&&!event.target?.closest?.('#lab-demo-code-bay'))event.preventDefault();
 },{capture:true,passive:false});
-</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.14"></head>
+</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.15"></head>
 <body>
 <header class="sc-code-header"><svg class="identity-art" viewBox="0 0 48 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <g class="art art-bauhaus"><rect x="1" y="3" width="18" height="18" fill="#1f4b8f"/><circle cx="30" cy="13" r="11" fill="#bf4337"/><path d="M3 37L21 23L39 37Z" fill="#e8ae40"/></g>
@@ -132,7 +132,7 @@ document.addEventListener('touchmove',event=>{
 <path d="M29 4V7M34 4V7M39 4V7M44 4V7" stroke="#91b19a" stroke-width="1"/>
 <path d="M18 33H23M18 35H21" stroke="#ffbd61" stroke-width="1"/>
 </g>
-</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.14">v2.9.14</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
+</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.15">v2.9.15</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
 <main>
 <p class="lab-intro">Make a sound first. The instrument runs entirely in SuperCollider. No recording required.</p>
 <section id="lab-setup">
@@ -187,7 +187,7 @@ document.addEventListener('touchmove',event=>{
 (()=>{
  const heading=document.querySelector('body > header.sc-code-header h1');
  if(heading){heading.setAttribute('role','link');heading.setAttribute('tabindex','0');heading.setAttribute('aria-label','Return to SuperCollision Code');
-  const goCode=()=>location.assign('./?release=2.9.14');
+  const goCode=()=>location.assign('./?release=2.9.15');
   heading.addEventListener('click',goCode);
   heading.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();goCode()}});
  }
@@ -462,7 +462,7 @@ if(navigator.onLine && 'serviceWorker' in navigator){
  }catch(error){console.warn('Offline worker restoration deferred',error)}
 }
 </script>
-<script type="module" src="./sounds-bench-engine.mjs?v=2.9.14"></script>
-<script type="module" src="./sounds-bench-acquire.mjs?v=2.9.14"></script>
+<script type="module" src="./sounds-bench-engine.mjs?v=2.9.15"></script>
+<script type="module" src="./sounds-bench-acquire.mjs?v=2.9.15"></script>
 </body>
 </html>
