@@ -333,12 +333,29 @@ export function installToneVisuals({container,inputs,controls,isLocked,onSelect=
   ctx.fillStyle=paper;ctx.fillRect(0,0,w,h);
   const mid=h/2;trace(ctx,[[7,mid],[w-7,mid]],dim,1);
   ctx.font='9px monospace';
-  for(let octave=-1;octave<10;octave++){
-   const hz=55*Math.pow(2,octave),fraction=frequencyX(hz),x=7+(w-14)*fraction;
-   if(fraction<0||fraction>1||x<9||x>w-11)continue;
-   ctx.strokeStyle=grid;ctx.beginPath();ctx.moveTo(x,4);ctx.lineTo(x,h-10);ctx.stroke();
-   ctx.fillStyle=dim;ctx.fillText('A'+(octave+1),Math.max(4,x-7),h-3);
+  // Wide view: octave anchors. As the ruler zooms in, reveal chromatic
+  // notes at the density the canvas can actually label without overlap.
+  const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  const semitoneWidth=(w-14)/(window.span*12);
+  const interval=semitoneWidth>=34?1:semitoneWidth>=17?2:semitoneWidth>=11?3:12;
+  const firstMidi=Math.max(0,Math.ceil(69+12*Math.log2(window.first/440)));
+  const lastMidi=Math.min(127,Math.floor(69+12*Math.log2(window.last/440)));
+  ctx.textAlign='center';
+  for(let midi=firstMidi;midi<=lastMidi;midi++){
+   const noteIndex=midi%12;
+   const isOctaveAnchor=noteIndex===9;
+   if(interval===12&&!isOctaveAnchor)continue;
+   if(interval===3&&![0,3,6,9].includes(noteIndex))continue;
+   if(interval===2&&noteIndex%2!==0&&!isOctaveAnchor)continue;
+   const hz=440*Math.pow(2,(midi-69)/12);
+   const fraction=frequencyX(hz),x=7+(w-14)*fraction;
+   if(fraction<0||fraction>1||x<12||x>w-12)continue;
+   const octave=Math.floor(midi/12)-1;
+   ctx.strokeStyle=grid;ctx.beginPath();ctx.moveTo(x,4);
+   ctx.lineTo(x,h-12);ctx.stroke();
+   ctx.fillStyle=dim;ctx.fillText(noteNames[noteIndex]+octave,x,h-3);
   }
+  ctx.textAlign='start';
   const x=7+(w-14)*clamp(frequencyX(value('frequency')),0,1);
   trace(ctx,[[x,5],[x,h-12]],ink,1.7);dot(ctx,x,mid,ink,4);
  });
