@@ -272,7 +272,7 @@ document.addEventListener('touchmove',event=>{
  if(engineControl){engineControl.textContent='PWR';engineControl.classList.add('sc-transport-power');engineControl.setAttribute('aria-label','Power on SuperCollider or play the current instrument');playActions.append(engineControl)}
  stopCodeControl.classList.add('sc-transport-stop');playActions.insertBefore(stopCodeControl,engineControl);
  if(saveCodeControl){
-  saveCodeControl.textContent='SAVE CODE';
+  saveCodeControl.textContent='SAVE CODE';saveCodeControl.classList.add('sc-transport-save-code');
   saveCodeControl.setAttribute('aria-label','Save the current SuperCollider instrument code to Library');
   playActions.append(saveCodeControl);
  }
