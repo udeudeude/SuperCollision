@@ -909,8 +909,8 @@ window.addEventListener('bench-run-selected-code',()=>{
  let snippet='';
  if(end>start)snippet=source.slice(start,end);
  else{
-  const lineStart=source.lastIndexOf('\\n',Math.max(0,start-1))+1;
-  const lineEnd=source.indexOf('\\n',start);
+  const lineStart=source.lastIndexOf('\n',Math.max(0,start-1))+1;
+  const lineEnd=source.indexOf('\n',start);
   snippet=source.slice(lineStart,lineEnd<0?source.length:lineEnd);
  }
  if(!snippet.trim()){
