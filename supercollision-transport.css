@@ -39,3 +39,15 @@ body[data-theme] .sc-shared-transport > .sc-transport-save-code,body[data-sc-sur
 body[data-theme] .sc-shared-transport .transport-icon{
  display:inline-block;vertical-align:middle;max-width:14px;
 }
+
+/* STOP stays legible while disabled and retains the Code transport's
+   muted red warning outline. Do not alter its enabled/disabled logic. */
+body[data-sc-surface=sounds][data-theme=moog] #bench-bottom-play .sc-shared-transport > #lab-tone-stop{
+ border:1px solid #9b6157!important;
+ color:#d5b4a8!important;
+ opacity:.62!important;
+}
+body[data-sc-surface=sounds][data-theme=moog] #bench-bottom-play .sc-shared-transport > #lab-tone-stop:not(:disabled){
+ opacity:1!important;
+ border-color:#b46a5d!important;
+}
