@@ -73,3 +73,17 @@ body > header.sc-code-header #theme-choice{
  body > header.sc-code-header h1{font-size:11px!important}
  body > header.sc-code-header #theme-choice{width:68px!important;max-width:68px!important}
 }
+
+/* Identical masthead box, regardless of the workspace's legacy header rules. */
+body > header.sc-code-header{
+ box-sizing:border-box!important;height:52px!important;min-height:52px!important;
+ max-height:52px!important;flex-shrink:0!important;
+}
+body > header.sc-code-header .sc-home-link{
+ color:inherit!important;text-decoration:none!important;
+ font:inherit!important;letter-spacing:inherit!important;
+ display:block!important;white-space:nowrap!important;
+}
+body > header.sc-code-header .sc-home-link:focus-visible{
+ outline:2px solid currentColor;outline-offset:2px;
+}

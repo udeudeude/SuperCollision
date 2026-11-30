@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#161817">
 
 
-<title>Instrument Bench · SuperCollision v2.9.7</title>
-<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.7-masthead-unified-2">
+<title>Instrument Bench · SuperCollision v2.9.8</title>
+<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.8">
 <link rel="stylesheet" href="./sound-surfaces-design.css?v=20261127-exact-code-header">
-<link rel="stylesheet" href="./sounds-reach.css?v=20261127-header">
+<link rel="stylesheet" href="./sounds-reach.css?v=2.9.8">
 <script type="module" src="./sound-surfaces-theme.mjs?v=20261127-exact-code-header"></script>
 
 <script>
@@ -71,7 +71,7 @@ document.addEventListener('gesturechange',event=>{
 document.addEventListener('touchmove',event=>{
  if(event.touches.length>1&&!event.target?.closest?.('#lab-demo-code-bay'))event.preventDefault();
 },{capture:true,passive:false});
-</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.7-masthead-unified-2"></head>
+</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.8"></head>
 <body>
 <header class="sc-code-header"><svg class="identity-art" viewBox="0 0 48 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <g class="art art-bauhaus"><rect x="1" y="3" width="18" height="18" fill="#1f4b8f"/><circle cx="30" cy="13" r="11" fill="#bf4337"/><path d="M3 37L21 23L39 37Z" fill="#e8ae40"/></g>
@@ -131,7 +131,7 @@ document.addEventListener('touchmove',event=>{
 <path d="M29 4V7M34 4V7M39 4V7M44 4V7" stroke="#91b19a" stroke-width="1"/>
 <path d="M18 33H23M18 35H21" stroke="#ffbd61" stroke-width="1"/>
 </g>
-</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.7">v2.9.7</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
+</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.8">v2.9.8</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
 <main>
 <p class="lab-intro">Make a sound first. The instrument runs entirely in SuperCollider. No recording required.</p>
 <section id="lab-setup">
@@ -184,6 +184,12 @@ document.addEventListener('touchmove',event=>{
 </main>
 <script>
 (()=>{
+ const heading=document.querySelector('body > header.sc-code-header h1');
+ if(heading){heading.setAttribute('role','link');heading.setAttribute('tabindex','0');heading.setAttribute('aria-label','Return to SuperCollision Code');
+  const goCode=()=>location.assign('./?release=2.9.8');
+  heading.addEventListener('click',goCode);
+  heading.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();goCode()}});
+ }
  const main=document.querySelector('main'),setup=document.getElementById('lab-setup'),recording=document.getElementById('lab-recording');
  const sections=[...main.querySelectorAll(':scope > section')];
  const tabs=document.createElement('nav');tabs.className='bench-tabs';tabs.setAttribute('aria-label','Sound workspaces');tabs.setAttribute('role','tablist');
@@ -203,7 +209,7 @@ document.addEventListener('touchmove',event=>{
  dock.append(playDock,sampleDock,libraryDock);main.append(dock);
  const originalSlot=document.createElement('div');originalSlot.id='bench-original-dock-slot';
  const sampleSelectorRow=document.createElement('div');sampleSelectorRow.id='bench-sample-select-row';
- const playActions=document.createElement('div');playActions.className='bench-reach-primary';
+ const playActions=document.createElement('div');playActions.className='bench-reach-primary sc-transport-row';
  const sampleActions=document.createElement('div');sampleActions.className='bench-reach-primary';
  const sampleControls=document.createElement('div');sampleControls.id='bench-sample-transport';
  sampleControls.className='bench-reach-primary';sampleControls.hidden=true;
@@ -247,6 +253,14 @@ document.addEventListener('touchmove',event=>{
  if(sampleMethods)sampleDock.append(sampleMethods);
  sampleDock.append(originalSlot,sampleSelectorRow,sampleActions,sampleControls,transferRow);
  playDock.append(playActions);
+ // Use the same six-slot transport order as Code, combining its final two
+ // slots into one SAVE CODE action. The existing controls retain handlers.
+ const runControl=document.createElement('button');runControl.type='button';runControl.id='bench-run';runControl.textContent='▶ RUN';
+ runControl.setAttribute('aria-label','Run the current instrument');
+ runControl.addEventListener('click',()=>document.getElementById('lab-engine')?.click());
+ const selectedControl=document.createElement('button');selectedControl.type='button';selectedControl.id='bench-selected';selectedControl.textContent='SELECTED';selectedControl.disabled=true;
+ selectedControl.title='Selection playback is not available in Sounds';
+ playActions.append(runControl,selectedControl);
  const engineControl=document.getElementById('lab-engine');
  const saveCodeControl=document.getElementById('lab-tone-save');
  const stopCodeControl=document.createElement('button');
@@ -255,7 +269,7 @@ document.addEventListener('touchmove',event=>{
  stopCodeControl.setAttribute('aria-label','Stop all native SuperCollider playback in Sounds');
  stopCodeControl.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('bench-stop-all-audio')));
  if(engineControl){engineControl.textContent='PWR';engineControl.classList.add('sc-transport-power');engineControl.setAttribute('aria-label','Power on SuperCollider or play the current instrument');playActions.append(engineControl)}
- stopCodeControl.classList.add('sc-transport-stop');playActions.append(stopCodeControl);
+ stopCodeControl.classList.add('sc-transport-stop');playActions.insertBefore(stopCodeControl,engineControl);
  if(saveCodeControl){
   saveCodeControl.textContent='SAVE CODE';
   saveCodeControl.setAttribute('aria-label','Save the current SuperCollider instrument code to Library');
@@ -446,6 +460,6 @@ if(navigator.onLine && 'serviceWorker' in navigator){
 }
 </script>
 <script type="module" src="./sounds-bench-engine.mjs?v=2.8.1"></script>
-<script type="module" src="./sounds-bench-acquire.mjs?v=2.8.1"></script>
+<script type="module" src="./sounds-bench-acquire.mjs?v=2.9.8"></script>
 </body>
 </html>
