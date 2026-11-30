@@ -87,3 +87,45 @@ body > header.sc-code-header .sc-home-link{
 body > header.sc-code-header .sc-home-link:focus-visible{
  outline:2px solid currentColor;outline-offset:2px;
 }
+
+/* Moog typography: locally bundled open-licensed counterparts to the
+   Eurostile display / Univers control pairing. Offline-safe; never alter
+   executable code, numerical editors, or waveform plots. */
+@font-face{
+ font-family:"SC Moog Display";
+ src:url("./assets/fonts/oxanium.woff2") format("woff2");
+ font-style:normal;font-weight:400 800;font-display:swap;
+}
+@font-face{
+ font-family:"SC Moog Controls";
+ src:url("./assets/fonts/libre-franklin.woff2") format("woff2");
+ font-style:normal;font-weight:400 800;font-display:swap;
+}
+body[data-theme=moog]{
+ --moog-heading-font:"SC Moog Display","Eurostile","Microgramma",sans-serif;
+ --moog-control-font:"SC Moog Controls","Helvetica Neue",Helvetica,sans-serif;
+}
+body[data-theme=moog] > header.sc-code-header h1,
+body[data-theme=moog] :is(
+ h2,h3,.section-kicker,.bench-visual-title,.bench-context-title,
+ .live-panel-label,.perform-header strong,.learning-header strong,
+ .sound-head strong,.acquire-detail-head strong,.acquire-subhead,
+ .demo-code-head strong,.bench-original-head strong
+ ){
+ font-family:var(--moog-heading-font)!important;
+ font-weight:700!important;letter-spacing:.025em!important;
+}
+body[data-theme=moog] :is(
+ button,select,summary,.projectbar,.toolbar,.bench-tabs,
+ .bench-method-bar,.bench-reach-primary,.acquire-entry-actions,
+ .theme-strip,.console-bar button,.menu-items button
+ ){
+ font-family:var(--moog-control-font)!important;
+}
+body[data-theme=moog] .toolbar button,
+body[data-theme=moog] #bench-bottom-play .sc-transport-row > button{
+ font-family:var(--moog-control-font)!important;
+}
+body[data-theme=moog] > header.sc-code-header #theme-choice{
+ font-family:var(--moog-control-font)!important;
+}
