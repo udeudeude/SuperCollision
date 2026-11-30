@@ -624,6 +624,8 @@ function refreshControls(){
  play.disabled=!current||!definitionsReady||!!controller;
  stop.disabled=!serverReady;
  const toneStop=$('lab-tone-stop');if(toneStop)toneStop.disabled=!lang||!serverReady;
+ const selectedButton=$('bench-selected');
+ if(selectedButton)selectedButton.disabled=!lang||!serverReady||!definitionsReady;
  cancel.disabled=!controller;
  progress.hidden=!controller;
  updateSourceBay();
@@ -895,6 +897,33 @@ window.addEventListener('bench-make-instrument',()=>{
 });
 // Stop code, routines and scheduled native synth events, as on the main Code
 // page. The local original-audio player is paused without touching its file.
+// Same selection semantics as Code: execute highlighted source, otherwise
+// the current editor line. Never replace the user's text or move the cursor.
+window.addEventListener('bench-run-selected-code',()=>{
+ if(!lang||!serverReady||!definitionsReady){
+  announce('Power on SuperCollider before running selected code.');
+  return;
+ }
+ const source=demoCode.value;
+ const start=demoCode.selectionStart,end=demoCode.selectionEnd;
+ let snippet='';
+ if(end>start)snippet=source.slice(start,end);
+ else{
+  const lineStart=source.lastIndexOf('\\n',Math.max(0,start-1))+1;
+  const lineEnd=source.indexOf('\\n',start);
+  snippet=source.slice(lineStart,lineEnd<0?source.length:lineEnd);
+ }
+ if(!snippet.trim()){
+  announce('Select some code or place the cursor on a nonempty line.');
+  return;
+ }
+ try{
+  lang.runCode(snippet);
+  announce(end>start?'Ran highlighted SuperCollider code.':'Ran current SuperCollider line.');
+ }catch(error){
+  announce('Could not run selected code: '+error.message);
+ }
+});
 window.addEventListener('bench-stop-all-audio',()=>{
  originalPreview.pause();
  if(!lang||!serverReady){

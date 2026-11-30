@@ -260,7 +260,9 @@ document.addEventListener('touchmove',event=>{
  runControl.setAttribute('aria-label','Run the current instrument');
  runControl.addEventListener('click',()=>document.getElementById('lab-engine')?.click());
  const selectedControl=document.createElement('button');selectedControl.type='button';selectedControl.id='bench-selected';selectedControl.textContent='SELECTED';selectedControl.disabled=true;
- selectedControl.title='Selection playback is not available in Sounds';
+ selectedControl.title='Run highlighted SuperCollider code, or the current line';
+ selectedControl.setAttribute('aria-label','Run selected code, or the current line if nothing is selected');
+ selectedControl.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('bench-run-selected-code')));
  playActions.append(runControl,selectedControl);
  const engineControl=document.getElementById('lab-engine');
  const saveCodeControl=document.getElementById('lab-tone-save');
