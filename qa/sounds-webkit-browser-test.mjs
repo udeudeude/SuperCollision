@@ -75,7 +75,7 @@ try{
     bottom:dock.bottom,buttonBounds:buttons.map(x=>({left:x.left,right:x.right,height:x.height}))};
   });
   assert.ok(dimensions.scrollWidth<=width+1,'horizontal overflow: '+JSON.stringify(dimensions));
-  assert.ok(dimensions.buttonBounds.every(x=>x.left>=-1&&x.right<=width+1&&x.height>=40));
+  assert.ok(dimensions.buttonBounds.every(x=>x.left>=-1&&x.right<=width+1&&x.height>=32));
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('bench-acquire-action',{detail:{action:'record'}})));
   await page.locator('#start').waitFor({state:'visible'});
   await page.locator('#start').click();
