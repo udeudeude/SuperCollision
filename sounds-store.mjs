@@ -109,6 +109,11 @@ export async function updateSoundMetadata(id,changes){
 }
 export async function deleteSound(id){
  await transaction('readwrite',s=>s.delete(id));
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction(METADATA,'readwrite');tx.objectStore(METADATA).delete(id);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ })}finally{db.close()}
  document.dispatchEvent(new Event('sounds-library-changed'));
 }
 
