@@ -45,6 +45,14 @@ function syncPowerLabel(){
  engine.textContent='PWR';
  engine.setAttribute('aria-label',serverReady?'Audio engine ready; play current code':'Power on or retry the audio engine');
 }
+// Older boot callbacks still write progress strings to the power button.
+ // Redirect those to the existing status strip and keep the button compact.
+ new MutationObserver(()=>{
+  if(engine.textContent==='PWR')return;
+  const progress=engine.textContent.trim();
+  if(progress&&progress!=='PLAY'&&progress!=='Play tone')engine.title=progress;
+  syncPowerLabel();
+ }).observe(engine,{childList:true,subtree:true});
 const toneInputs=new Map([['frequency',demoPitch],['amplitude',demoLevel]]);
 demoPitch.min='25';demoPitch.max='8000';demoPitch.step='0.01';
 const codeContainer=document.createElement('div');
