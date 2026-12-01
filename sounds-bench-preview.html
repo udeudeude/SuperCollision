@@ -256,8 +256,7 @@ document.addEventListener('touchmove',event=>{
  methodRail.setAttribute('aria-label','Acquisition methods');
  if(playMethods)methodRail.append(playMethods);
  if(sampleMethods)methodRail.append(sampleMethods);
- main.insertBefore(methodRail,tabs);
- positionAcquisition();
+ main.append(methodRail);
  methodRail.addEventListener('click',event=>{
   const button=event.target.closest('button[data-acquire-action]');
   if(!button)return;
@@ -400,6 +399,7 @@ document.addEventListener('touchmove',event=>{
   b.addEventListener('click',()=>show(name));tabs.append(b);
  }
  main.insertBefore(tabs,setup);
+ main.insertBefore(methodRail,tabs);
  const library=document.createElement('section');library.id='bench-library-workspace';
  main.insertBefore(library,document.getElementById('lab-diagnostics'));groups.details.push(library);
  const acquisition=document.createElement('section');acquisition.id='bench-acquire-overlay';acquisition.hidden=true;
@@ -415,6 +415,7 @@ document.addEventListener('touchmove',event=>{
  }
  window.addEventListener('resize',positionAcquisition,{passive:true});
  window.visualViewport?.addEventListener('resize',positionAcquisition,{passive:true});
+ positionAcquisition();
  for(const [name,group] of Object.entries(groups))for(const node of group){
   node.classList.add('bench-panel');
   node.setAttribute('role','tabpanel');
