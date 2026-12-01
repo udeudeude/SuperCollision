@@ -40,6 +40,11 @@ const noteButtons=[];
 const audioPhase=$('lab-audio-phase'),audioPhaseLabel=$('lab-audio-phase-label'),noteHint=$('lab-note-hint');
 let lastPlayedLabel='tone';
 function setAudioPhase(phase,label){audioPhase.dataset.phase=phase;audioPhaseLabel.textContent=label}
+function syncPowerLabel(){
+ // Engine progress belongs in the status strip, not a fixed-width button.
+ engine.textContent='PWR';
+ engine.setAttribute('aria-label',serverReady?'Audio engine ready; play current code':'Power on or retry the audio engine');
+}
 const toneInputs=new Map([['frequency',demoPitch],['amplitude',demoLevel]]);
 demoPitch.min='25';demoPitch.max='8000';demoPitch.step='0.01';
 const codeContainer=document.createElement('div');
@@ -304,9 +309,9 @@ function updateDemoCode(force=false,changedKey=''){
  }
  demoBay.dataset.sync=demoControls.dataset.sync=demoDirty?'modified':'matched';
  for(const input of toneInputs.values())input.disabled=demoDirty;
- noteHint.textContent=demoDirty?'Edited code: controls paused':'Tap ♫ for named pitches and tunings.';
- demoSyncLabel.textContent=demoDirty?'CUSTOM CODE · CONTROLS OFF':'CONTROLS MATCH CODE';
- demoReset.textContent=demoDirty?'Restore from controls':'Reset code from controls';
+ noteHint.textContent=demoDirty?'Custom code is playable and editable; visual controls are not linked to its parameters.':'Tap ♫ for named pitches and tunings.';
+ demoSyncLabel.textContent=demoDirty?'CUSTOM CODE · CONTROLS NOT LINKED':'CONTROLS MATCH CODE';
+ demoReset.textContent=demoDirty?'REPLACE CUSTOM CODE WITH DEFAULT INSTRUMENT':'Reset code from controls';
  renderCodeOverlay(previous,changedKey&&toneFields[changedKey]?.name||'');
  lastEditorText=demoCode.value;
  toneVisuals?.render();
@@ -618,7 +623,8 @@ function refreshControls(){
  engine.disabled=booting||bootRequested||installingDefinitions||Boolean(lang&&!languageReady);
  if(!serverReady&&lang&&languageReady&&!bootRequested)engine.textContent='Retry PWR';
  if(serverReady&&definitionsReady)engine.textContent='PLAY';
- if(noteHint)noteHint.textContent=demoDirty?'Edited code: controls paused':'Open NOTES to choose frequencies';
+ syncPowerLabel();
+ if(noteHint)noteHint.textContent=demoDirty?'Custom code: visual controls are not linked':'Open NOTES to choose frequencies';
  sound.disabled=!!controller;
  load.disabled=!serverReady||!definitionsReady||!sound.value||!!controller;
  play.disabled=!current||!definitionsReady||!!controller;
