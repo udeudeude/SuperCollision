@@ -2,7 +2,7 @@
  * Browser capture is delegated to the existing production recording/import module.
  * No imported SuperCollider code is executed automatically.
  */
-import {allSounds,saveSound,deleteSound} from './sounds-store.mjs';
+import {allSounds,saveSound,deleteSound,updateSoundMetadata} from './sounds-store.mjs';
 import {createRemoteTools} from './sounds-bench-remote.mjs?v=2.8.1';
 import {createOriginalPreview} from './sounds-original-preview.mjs?v=0.6.0';
 const $=id=>document.getElementById(id);
@@ -262,8 +262,10 @@ function setup(){
    if(!item.code&&!(item.blob instanceof Blob)&&!item.preset)open.disabled=true;
    const favorite=action(item.favorite?'★':'☆',async()=>{
     favorite.disabled=true;
-    try{await saveSound({...item,favorite:!item.favorite})}
-    catch(error){list.prepend(create('p','acquire-empty','Could not update favorite: '+error.message));favorite.disabled=false}
+    try{await updateSoundMetadata(item.id,{favorite:!item.favorite})}
+    catch(error){list.querySelectorAll('.acquire-operation-error').forEach(node=>node.remove());
+     const notice=create('p','acquire-empty acquire-operation-error','Could not update favorite: '+error.message);
+     row.prepend(notice);favorite.disabled=false}
    },'acquire-favorite');
    favorite.setAttribute('aria-pressed',String(Boolean(item.favorite)));
    favorite.setAttribute('aria-label',(item.favorite?'Remove':'Add')+' favorite: '+item.name);
@@ -275,7 +277,7 @@ function setup(){
     const name=nameInput.value.trim();
     if(!name){nameInput.focus();return}
     confirmRename.disabled=true;
-    try{await saveSound({...item,name:name.slice(0,120)})}
+    try{await updateSoundMetadata(item.id,{name:name.slice(0,120)})}
     catch(error){confirmRename.disabled=false;list.prepend(create('p','acquire-empty','Rename failed: '+error.message))}
    });
    const cancelRename=action('CANCEL',()=>{editor.hidden=true;menu.hidden=false});

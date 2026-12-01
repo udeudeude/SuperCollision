@@ -2,10 +2,14 @@
  * Upgrades are deliberately non-destructive to existing recordings. */
 export const SOUNDS_DB='supercollision-sounds-v1';
 const STORE='sounds';
+const METADATA='sound-metadata';
 function openDB(){
  return new Promise((resolve,reject)=>{
-  const request=indexedDB.open(SOUNDS_DB,1);
-  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:'id'})};
+  const request=indexedDB.open(SOUNDS_DB,2);
+  request.onupgradeneeded=()=>{
+  if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:'id'});
+  if(!request.result.objectStoreNames.contains(METADATA))request.result.createObjectStore(METADATA,{keyPath:'id'});
+ };
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error||Error('Could not open sound library'));
  });
@@ -68,15 +72,48 @@ export async function allSounds(){
  const items=await transaction('readonly',(s,set)=>{
   const r=s.getAll();r.onsuccess=()=>set(r.result);
  });
- return items.map(restoreAudio);
+ const overrides=await metadataOverrides();
+ return items.map(item=>restoreAudio({...item,...(overrides.get(item.id)||{})}));
 }
 export async function saveSound(item){
  if(!item||typeof item.id!=='string'||typeof item.name!=='string')throw Error('Invalid sound entry');
  await writeRecords([item],'put');
  document.dispatchEvent(new Event('sounds-library-changed'));
 }
+/* Favorites and names live in a separate metadata store. Safari may reject
+ * rewriting an older recording Blob; these updates never touch audio bytes. */
+async function metadataOverrides(){
+ const db=await openDB();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(METADATA,'readonly');
+  const request=tx.objectStore(METADATA).getAll();
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>resolve(new Map(request.result.map(item=>[item.id,item])));
+ })}finally{db.close()}
+}
+export async function updateSoundMetadata(id,changes){
+ if(typeof id!=='string'||!id)throw Error('Invalid sound identifier');
+ if(!changes||typeof changes!=='object')throw Error('Invalid metadata update');
+ const allowed=['favorite','name'];
+ if(Object.keys(changes).some(key=>!allowed.includes(key)))throw Error('Unsupported metadata update');
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction(METADATA,'readwrite'),store=tx.objectStore(METADATA);
+  const request=store.get(id);
+  request.onsuccess=()=>store.put({...(request.result||{id}),...changes,id});
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error||Error('Metadata update failed'));
+  tx.onabort=()=>reject(tx.error||Error('Metadata update aborted'));
+ })}finally{db.close()}
+ document.dispatchEvent(new Event('sounds-library-changed'));
+}
 export async function deleteSound(id){
  await transaction('readwrite',s=>s.delete(id));
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction(METADATA,'readwrite');tx.objectStore(METADATA).delete(id);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ })}finally{db.close()}
  document.dispatchEvent(new Event('sounds-library-changed'));
 }
 

@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#161817">
 
 
-<title>Instrument Bench · SuperCollision v2.9.15</title>
-<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.15">
+<title>Instrument Bench · SuperCollision v2.9.17</title>
+<link rel="stylesheet" href="./sounds-workspace.css?v=2.9.17">
 <link rel="stylesheet" href="./sound-surfaces-design.css?v=20261127-exact-code-header">
-<link rel="stylesheet" href="./sounds-reach.css?v=2.9.15">
-<link rel="stylesheet" href="./supercollision-transport.css?v=2.9.15">
+<link rel="stylesheet" href="./sounds-reach.css?v=2.9.17">
+<link rel="stylesheet" href="./supercollision-transport.css?v=2.9.17">
 <script type="module" src="./sound-surfaces-theme.mjs?v=20261127-exact-code-header"></script>
 
 <script>
@@ -72,7 +72,7 @@ document.addEventListener('gesturechange',event=>{
 document.addEventListener('touchmove',event=>{
  if(event.touches.length>1&&!event.target?.closest?.('#lab-demo-code-bay'))event.preventDefault();
 },{capture:true,passive:false});
-</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.15"></head>
+</script><link rel="stylesheet" href="./supercollision-header.css?v=2.9.17"></head>
 <body>
 <header class="sc-code-header"><svg class="identity-art" viewBox="0 0 48 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <g class="art art-bauhaus"><rect x="1" y="3" width="18" height="18" fill="#1f4b8f"/><circle cx="30" cy="13" r="11" fill="#bf4337"/><path d="M3 37L21 23L39 37Z" fill="#e8ae40"/></g>
@@ -132,7 +132,7 @@ document.addEventListener('touchmove',event=>{
 <path d="M29 4V7M34 4V7M39 4V7M44 4V7" stroke="#91b19a" stroke-width="1"/>
 <path d="M18 33H23M18 35H21" stroke="#ffbd61" stroke-width="1"/>
 </g>
-</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.15">v2.9.15</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
+</svg><h1>SuperCollision</h1><small class="app-version" aria-label="Version 2.9.17">v2.9.17</small><div class="theme-strip"><label for="theme-choice">DESIGN</label><select id="theme-choice" aria-label="Visual design"><option value="bauhaus">Bauhaus</option><option value="blackmountain">Black Mountain</option><option value="moog">Moog</option><option value="makenoise">Make Noise</option><option value="score">Open Form</option><option value="scope">02 / Oscilloscope</option><option value="patch">Signal Atlas</option><option value="terminal">Control Room</option></select></div></header>
 <main>
 <p class="lab-intro">Make a sound first. The instrument runs entirely in SuperCollider. No recording required.</p>
 <section id="lab-setup">
@@ -187,7 +187,7 @@ document.addEventListener('touchmove',event=>{
 (()=>{
  const heading=document.querySelector('body > header.sc-code-header h1');
  if(heading){heading.setAttribute('role','link');heading.setAttribute('tabindex','0');heading.setAttribute('aria-label','Return to SuperCollision Code');
-  const goCode=()=>location.assign('./?release=2.9.15');
+  const goCode=()=>location.assign('./?release=2.9.17');
   heading.addEventListener('click',goCode);
   heading.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();goCode()}});
  }
@@ -250,8 +250,21 @@ document.addEventListener('touchmove',event=>{
  // The acquisition choices are secondary but still easy to reach.
  const playMethods=setup.querySelector('.bench-method-bar');
  const sampleMethods=sampleWorkspace.querySelector('.bench-method-bar');
- if(playMethods)playDock.append(playMethods);
- if(sampleMethods)sampleDock.append(sampleMethods);
+ // Persistent acquisition navigation sits immediately above the workspace tabs,
+ // outside the tool overlay, so switching methods never requires backing out.
+ const methodRail=document.createElement('nav');methodRail.id='bench-persistent-methods';
+ methodRail.setAttribute('aria-label','Acquisition methods');
+ if(playMethods)methodRail.append(playMethods);
+ if(sampleMethods)methodRail.append(sampleMethods);
+ main.append(methodRail);
+ methodRail.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-acquire-action]');
+  if(!button)return;
+  for(const item of methodRail.querySelectorAll('button[data-acquire-action]')){
+   const active=item===button;
+   item.setAttribute('aria-pressed',String(active));
+  }
+ });
  sampleDock.append(originalSlot,sampleSelectorRow,sampleActions,sampleControls,transferRow);
  playDock.append(playActions);
  // Use the same six-slot transport order as Code, combining its final two
@@ -386,6 +399,7 @@ document.addEventListener('touchmove',event=>{
   b.addEventListener('click',()=>show(name));tabs.append(b);
  }
  main.insertBefore(tabs,setup);
+ main.insertBefore(methodRail,tabs);
  const library=document.createElement('section');library.id='bench-library-workspace';
  main.insertBefore(library,document.getElementById('lab-diagnostics'));groups.details.push(library);
  const acquisition=document.createElement('section');acquisition.id='bench-acquire-overlay';acquisition.hidden=true;
@@ -397,7 +411,7 @@ document.addEventListener('touchmove',event=>{
  function positionAcquisition(){
   acquisition.style.top='0px';
   acquisition.style.bottom=Math.max(0,Math.ceil(main.getBoundingClientRect().bottom-
-   tabs.getBoundingClientRect().top+2))+'px';
+   methodRail.getBoundingClientRect().top+2))+'px';
  }
  window.addEventListener('resize',positionAcquisition,{passive:true});
  window.visualViewport?.addEventListener('resize',positionAcquisition,{passive:true});
@@ -430,6 +444,10 @@ document.addEventListener('touchmove',event=>{
     (document.getElementById('lab-audio-phase-label')?.textContent||'OFF'):
    name==='sample'?(document.getElementById('lab-sound')?.value?'ORIGINAL AVAILABLE':'NO AUDIO SELECTED'):
    'STORED ON THIS DEVICE';
+  methodRail.hidden=name==='details';
+  if(playMethods)playMethods.hidden=name!=='play';
+  if(sampleMethods)sampleMethods.hidden=name!=='sample';
+  for(const item of methodRail.querySelectorAll('button[data-acquire-action]'))item.setAttribute('aria-pressed','false');
   playDock.hidden=name!=='play';sampleDock.hidden=name!=='sample';libraryDock.hidden=name!=='details';
   if(location.hash!=='#'+name)location.hash=name;
   window.dispatchEvent(new CustomEvent('bench-view-changed',{detail:{view:name}}));
@@ -462,7 +480,7 @@ if(navigator.onLine && 'serviceWorker' in navigator){
  }catch(error){console.warn('Offline worker restoration deferred',error)}
 }
 </script>
-<script type="module" src="./sounds-bench-engine.mjs?v=2.9.15"></script>
-<script type="module" src="./sounds-bench-acquire.mjs?v=2.9.15"></script>
+<script type="module" src="./sounds-bench-engine.mjs?v=2.9.17"></script>
+<script type="module" src="./sounds-bench-acquire.mjs?v=2.9.17"></script>
 </body>
 </html>
