@@ -835,8 +835,11 @@ document.querySelector('#engine').onclick=async()=>{
   // directly from the service worker cache when offline.
   if(!crossOriginIsolated)throw Error('Cross-origin isolation is unavailable. SuperCollider WebAssembly threading requires COOP/COEP headers; ordinary GitHub Pages does not supply them.');
   message('Loading real SuperCollider modules...');
-  const [{default:ScLang},{default:ScSynth}]=await Promise.all([import('./runtime/sclang/sclang.js'),import('./runtime/scsynth/scsynth.js')]);
+  // Construct the two large WebAssembly heaps sequentially. Parallel
+  // instantiation briefly doubles startup pressure on memory-limited Safari.
+  const {default:ScLang}=await import('./runtime/sclang/sclang.js');
   lang=await ScLang({locateFile:p=>new URL(p,new URL('sclang/',base)).href});
+  const {default:ScSynth}=await import('./runtime/scsynth/scsynth.js');
   synth=await ScSynth({locateFile:p=>new URL(p,new URL('scsynth/',base)).href});
   lang.printCallback=t=>{
     const output=String(t);
