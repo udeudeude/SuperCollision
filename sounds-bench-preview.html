@@ -257,6 +257,7 @@ document.addEventListener('touchmove',event=>{
  if(playMethods)methodRail.append(playMethods);
  if(sampleMethods)methodRail.append(sampleMethods);
  main.insertBefore(methodRail,tabs);
+ positionAcquisition();
  methodRail.addEventListener('click',event=>{
   const button=event.target.closest('button[data-acquire-action]');
   if(!button)return;
@@ -414,7 +415,6 @@ document.addEventListener('touchmove',event=>{
  }
  window.addEventListener('resize',positionAcquisition,{passive:true});
  window.visualViewport?.addEventListener('resize',positionAcquisition,{passive:true});
- positionAcquisition();
  for(const [name,group] of Object.entries(groups))for(const node of group){
   node.classList.add('bench-panel');
   node.setAttribute('role','tabpanel');
