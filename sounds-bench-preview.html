@@ -257,6 +257,9 @@ document.addEventListener('touchmove',event=>{
  if(playMethods)methodRail.append(playMethods);
  if(sampleMethods)methodRail.append(sampleMethods);
  main.append(methodRail);
+ // Navigation is attached to the workspace rail, never the transport dock.
+ // Keep the method row adjacent to the three workspace tabs in document order.
+ methodRail.setAttribute('aria-label','Methods for current Sounds workspace');
  methodRail.addEventListener('click',event=>{
   const button=event.target.closest('button[data-acquire-action]');
   if(!button)return;
