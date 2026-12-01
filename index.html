@@ -913,7 +913,16 @@ document.querySelector('#engine').onclick=async()=>{
   lang.bootInterpreter();
   panic.disabled=false;
   message('Initializing language and audio server.');
- }catch(e){message('Runtime unavailable: '+e.message);print(e.stack||e.message)}finally{booting=false;document.querySelector('#engine').disabled=false}
+ }catch(e){
+  const memoryFailure=/out of memory|memory access out of bounds|allocation failed|cannot allocate|grow memory/i.test(String(e?.message||e));
+  if(memoryFailure){
+    // A failed WebAssembly allocation may leave partially initialized modules.
+    // Do not retry inside that same page or delete any saved data.
+    message('AUDIO MEMORY EXHAUSTED · REOPEN CODE TO RETRY');
+    print('Audio engine could not allocate memory. Close other audio tabs, then reopen this Code page. Your saved compositions and recordings are unaffected.');
+  }else message('Runtime unavailable: '+e.message);
+  print(e.stack||e.message);
+ }finally{booting=false;document.querySelector('#engine').disabled=false}
 };
 function submitCode(source,start,end){if(!lang)return;try{diagnosticTail='';explanation.hidden=true;shownErrorKey='';repair.clear();flush();activeRegion=null;updateLines();state.classList.remove('error');liveCode.evaluation(active,code.value,source,start);performanceUI.evaluation(active,code.value,source,start);lang.runCode(source);window.scPlaybackRequested=true;requestWake();message('EVALUATED L'+start+'–'+end+' · execution submitted')}catch(e){message('Evaluation failed: '+e.message)}}
 // RUN evaluates the composition. RESTART explicitly stops existing routines,
