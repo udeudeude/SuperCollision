@@ -744,3 +744,35 @@ body[data-sc-surface=sounds] #bench-acquire-footer button{
 body[data-sc-surface=sounds] #bench-bottom-play .sc-shared-transport{
  /* Shared Code transport dimensions are intentionally untouched. */
 }
+
+/* Acquisition methods persist immediately above Instruments / Recordings /
+   Library, including while their tool content is open. */
+body[data-sc-surface=sounds] main{
+ grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+}
+body[data-sc-surface=sounds] #bench-persistent-methods{
+ grid-column:1!important;grid-row:4!important;
+ position:relative;z-index:30;
+ min-width:0;min-height:0;
+}
+body[data-sc-surface=sounds] #bench-persistent-methods[hidden],
+body[data-sc-surface=sounds] #bench-persistent-methods .bench-method-bar[hidden]{
+ display:none!important;
+}
+body[data-sc-surface=sounds] #bench-persistent-methods .bench-method-bar{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:5px!important;margin:0!important;padding:5px!important;
+ border:1px solid var(--sc-line)!important;background:var(--sc-panel)!important;
+}
+body[data-sc-surface=sounds] #bench-persistent-methods .bench-method-bar>button{
+ min-width:0!important;min-height:32px!important;height:32px!important;
+ padding:4px 3px!important;font-size:10px!important;
+ border-radius:2px!important;
+}
+body[data-sc-surface=sounds] #bench-persistent-methods button[aria-pressed=true]{
+ border-color:var(--sc-selected,#c19d68)!important;
+ box-shadow:inset 0 2px 0 var(--sc-selected,#c19d68)!important;
+}
+body[data-sc-surface=sounds] .bench-tabs{
+ grid-row:5!important;
+}
