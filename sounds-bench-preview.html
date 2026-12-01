@@ -250,8 +250,21 @@ document.addEventListener('touchmove',event=>{
  // The acquisition choices are secondary but still easy to reach.
  const playMethods=setup.querySelector('.bench-method-bar');
  const sampleMethods=sampleWorkspace.querySelector('.bench-method-bar');
- if(playMethods)playDock.append(playMethods);
- if(sampleMethods)sampleDock.append(sampleMethods);
+ // Persistent acquisition navigation sits immediately above the workspace tabs,
+ // outside the tool overlay, so switching methods never requires backing out.
+ const methodRail=document.createElement('nav');methodRail.id='bench-persistent-methods';
+ methodRail.setAttribute('aria-label','Acquisition methods');
+ if(playMethods)methodRail.append(playMethods);
+ if(sampleMethods)methodRail.append(sampleMethods);
+ main.insertBefore(methodRail,tabs);
+ methodRail.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-acquire-action]');
+  if(!button)return;
+  for(const item of methodRail.querySelectorAll('button[data-acquire-action]')){
+   const active=item===button;
+   item.setAttribute('aria-pressed',String(active));
+  }
+ });
  sampleDock.append(originalSlot,sampleSelectorRow,sampleActions,sampleControls,transferRow);
  playDock.append(playActions);
  // Use the same six-slot transport order as Code, combining its final two
@@ -397,7 +410,7 @@ document.addEventListener('touchmove',event=>{
  function positionAcquisition(){
   acquisition.style.top='0px';
   acquisition.style.bottom=Math.max(0,Math.ceil(main.getBoundingClientRect().bottom-
-   tabs.getBoundingClientRect().top+2))+'px';
+   methodRail.getBoundingClientRect().top+2))+'px';
  }
  window.addEventListener('resize',positionAcquisition,{passive:true});
  window.visualViewport?.addEventListener('resize',positionAcquisition,{passive:true});
@@ -430,6 +443,10 @@ document.addEventListener('touchmove',event=>{
     (document.getElementById('lab-audio-phase-label')?.textContent||'OFF'):
    name==='sample'?(document.getElementById('lab-sound')?.value?'ORIGINAL AVAILABLE':'NO AUDIO SELECTED'):
    'STORED ON THIS DEVICE';
+  methodRail.hidden=name==='details';
+  if(playMethods)playMethods.hidden=name!=='play';
+  if(sampleMethods)sampleMethods.hidden=name!=='sample';
+  for(const item of methodRail.querySelectorAll('button[data-acquire-action]'))item.setAttribute('aria-pressed','false');
   playDock.hidden=name!=='play';sampleDock.hidden=name!=='sample';libraryDock.hidden=name!=='details';
   if(location.hash!=='#'+name)location.hash=name;
   window.dispatchEvent(new CustomEvent('bench-view-changed',{detail:{view:name}}));
