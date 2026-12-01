@@ -42,7 +42,7 @@ try{
   str(36,'data');v.setUint32(40,frames*2,true);
   for(let frame=0;frame<frames;frame++)v.setInt16(44+frame*2,Math.round(0.35*32767*Math.sin(2*Math.PI*440*frame/rate)),true);
   const db=await new Promise((resolve,reject)=>{
-   const r=indexedDB.open('supercollision-sounds-v1',1);
+   const r=indexedDB.open('supercollision-sounds-v1',2);
    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('sounds'))r.result.createObjectStore('sounds',{keyPath:'id'})};
    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)
   });
