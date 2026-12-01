@@ -45,6 +45,14 @@ function syncPowerLabel(){
  engine.textContent='PWR';
  engine.setAttribute('aria-label',serverReady?'Audio engine ready; play current code':'Power on or retry the audio engine');
 }
+// Older boot callbacks still write progress strings to the power button.
+ // Redirect those to the existing status strip and keep the button compact.
+ new MutationObserver(()=>{
+  if(engine.textContent==='PWR')return;
+  const progress=engine.textContent.trim();
+  if(progress&&progress!=='PLAY'&&progress!=='Play tone')engine.title=progress;
+  syncPowerLabel();
+ }).observe(engine,{childList:true,subtree:true});
 const toneInputs=new Map([['frequency',demoPitch],['amplitude',demoLevel]]);
 demoPitch.min='25';demoPitch.max='8000';demoPitch.step='0.01';
 const codeContainer=document.createElement('div');
@@ -960,10 +968,10 @@ engine.addEventListener('click',async()=>{
  try{
   observeNativeAudioContext();
   const base=new URL('./runtime/',location.href);
-  const [{default:ScLang},{default:ScSynth}]=await Promise.all([
-   import('./runtime/sclang/sclang.js'),import('./runtime/scsynth/scsynth.js')
-  ]);
+  // Avoid simultaneous allocation of both large native WebAssembly heaps.
+  const {default:ScLang}=await import('./runtime/sclang/sclang.js');
   lang=await ScLang({locateFile:p=>new URL(p,new URL('sclang/',base)).href});
+  const {default:ScSynth}=await import('./runtime/scsynth/scsynth.js');
   synth=await ScSynth({locateFile:p=>new URL(p,new URL('scsynth/',base)).href});
   transport=new NativeBufferTransport(packet=>synth.sendOsc(packet));
   lang.printCallback=t=>{
