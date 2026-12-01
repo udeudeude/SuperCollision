@@ -75,6 +75,24 @@ export async function saveSound(item){
  await writeRecords([item],'put');
  document.dispatchEvent(new Event('sounds-library-changed'));
 }
+/* Change only metadata inside IndexedDB. In particular, never clone or
+ * rewrite a Safari Blob merely to toggle a favorite or rename a sound. */
+export async function updateSoundMetadata(id,changes){
+ if(typeof id!=='string'||!id)throw Error('Invalid sound identifier');
+ if(!changes||typeof changes!=='object')throw Error('Invalid metadata update');
+ const allowed=['favorite','name'];
+ if(Object.keys(changes).some(key=>!allowed.includes(key)))throw Error('Unsupported metadata update');
+ await transaction('readwrite',store=>{
+  const request=store.get(id);
+  request.onsuccess=()=>{
+   const item=request.result;
+   if(!item){store.transaction.abort();return}
+   for(const key of allowed)if(Object.hasOwn(changes,key))item[key]=changes[key];
+   store.put(item);
+  };
+ });
+ document.dispatchEvent(new Event('sounds-library-changed'));
+}
 export async function deleteSound(id){
  await transaction('readwrite',s=>s.delete(id));
  document.dispatchEvent(new Event('sounds-library-changed'));
