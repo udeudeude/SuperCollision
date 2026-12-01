@@ -968,10 +968,10 @@ engine.addEventListener('click',async()=>{
  try{
   observeNativeAudioContext();
   const base=new URL('./runtime/',location.href);
-  const [{default:ScLang},{default:ScSynth}]=await Promise.all([
-   import('./runtime/sclang/sclang.js'),import('./runtime/scsynth/scsynth.js')
-  ]);
+  // Avoid simultaneous allocation of both large native WebAssembly heaps.
+  const {default:ScLang}=await import('./runtime/sclang/sclang.js');
   lang=await ScLang({locateFile:p=>new URL(p,new URL('sclang/',base)).href});
+  const {default:ScSynth}=await import('./runtime/scsynth/scsynth.js');
   synth=await ScSynth({locateFile:p=>new URL(p,new URL('scsynth/',base)).href});
   transport=new NativeBufferTransport(packet=>synth.sendOsc(packet));
   lang.printCallback=t=>{
