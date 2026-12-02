@@ -79,7 +79,7 @@ const padded=new Uint8Array(osc.length+12);padded.set(osc,8);
 assert.deepEqual(read(padded.subarray(8,8+osc.length)),{address:'/synced',args:[123]});
 assert.equal(readOscReply(null),null);
 /* Confirm diagnostics describe server acknowledgements, not merely queued bytes. */
-const stagedFrames=FLOATS_PER_PACKET*12+3;
+const stagedFrames=FLOATS_PER_PACKET*8+3;
 const stagedAudio={numberOfChannels:1,length:stagedFrames,sampleRate:48000,
  getChannelData:()=>new Float32Array(stagedFrames)};
 const stages=[],progressUpdates=[];
@@ -93,9 +93,9 @@ await staged.upload(72,stagedAudio,{verify:false,
  onProgress:value=>progressUpdates.push(value)});
 assert.deepEqual(stages.map(s=>s.phase),['allocation','transfer','transfer','transfer','complete']);
 assert.equal(stages[1].acknowledged,0,'queued audio must not count as acknowledged');
-assert.equal(stages[2].acknowledged,FLOATS_PER_PACKET*12);
+assert.equal(stages[2].acknowledged,FLOATS_PER_PACKET*8);
 assert.equal(stages[3].acknowledged,stagedFrames);
-assert.equal(stages.at(-1).packets,13);
+assert.equal(stages.at(-1).packets,9);
 assert.equal(progressUpdates.at(-1),1);
 assert.equal(staged.active,false);
 
@@ -106,7 +106,7 @@ stalled=new NativeBufferTransport(packet=>{
  const m=read(packet);
  if(m.address==='/sync'){
   stalledSyncs++;
-  if(stalledSyncs===1||stalledSyncs===3)
+  if(stalledSyncs===1||stalledSyncs===4)
    queueMicrotask(()=>stalled.receive(oscMessage('/synced',[i(m.args[0])])));
  }
 },{timeoutMs:80});
@@ -123,5 +123,21 @@ await assert.rejects(noReadback.upload(74,mono),
  /readback failed after \d+ ms; 3 of 3 samples acknowledged/);
 assert.equal(noReadback.pendingReads.size,0,'timeout must release readback listener');
 assert.equal(noReadback.active,false);
+
+
+// Lost acknowledgment is retried with a new /sync identifier; a delayed
+// reply to the old identifier cannot complete the new request.
+let retryTransport,attempts=[];
+retryTransport=new NativeBufferTransport(packet=>{
+ const m=read(packet);
+ if(m.address==='/sync'){
+  attempts.push(m.args[0]);
+  if(attempts.length===2)queueMicrotask(()=>retryTransport.receive(oscMessage('/synced',[i(m.args[0])])));
+ }
+},{timeoutMs:25});
+await retryTransport.sync();
+assert.equal(attempts.length,2);
+assert.notEqual(attempts[0],attempts[1]);
+assert.equal(retryTransport.pending.size,0);
 
 console.log('Native SuperCollider buffer transfer, readback, failure and cancellation tests passed');
