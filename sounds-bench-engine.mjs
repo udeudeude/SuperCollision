@@ -1,7 +1,7 @@
 /* Isolated native SuperCollider buffer laboratory.
  * This page boots its own sclang/scsynth; main editor remains untouched. */
 import {allSounds,saveSound} from './sounds-store.mjs';
-import {NativeBufferTransport,oscMessage} from './sounds-buffer.mjs';
+import {NativeBufferTransport,oscMessage} from './sounds-buffer.mjs?v=2.9.20';
 import {createOriginalPreview} from './sounds-original-preview.mjs?v=0.6.0';
 import {readPcmWaveForNativeBuffer} from './sounds-pcm-ingest.mjs';
 import {REGION_DEFINITIONS,regionPlayCommand,regionLiveSource,stopRegionCommand,sampleInstrumentSource,validateRegion,DEMO_MARKER} from './sounds-sampler.mjs';
