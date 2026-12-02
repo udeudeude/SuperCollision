@@ -1,6 +1,6 @@
 /* Native SuperCollider sample buffer transport. No browser audio processing.
  * IndexedDB audio is decoded solely for transfer into scsynth-owned buffers. */
-export const FLOATS_PER_PACKET=384;
+export const FLOATS_PER_PACKET=192;
 export const MAX_SAMPLES=1200000;
 const encoder=new TextEncoder();
 function appendString(bytes,string){
@@ -120,10 +120,20 @@ export class NativeBufferTransport{
       try{this.send(command)}catch(error){entry.reject(error)}
     });
   }
-  sync({signal,timeoutMs}={}){
-    const id=++this.sequence;
-    if(this.sequence>=2147483000)this.sequence=1000;
-    return this.awaitReply(this.pending,id,oscMessage('/sync',[i(id)]),{signal,timeoutMs});
+  async sync({signal,timeoutMs,retries=1}={}){
+    // Each retry uses a fresh identifier. Delayed acknowledgments cannot
+    // accidentally satisfy a newer barrier.
+    for(let attempt=0;attempt<=retries;attempt++){
+      checkAborted(signal);
+      const id=++this.sequence;
+      if(this.sequence>=2147483000)this.sequence=1000;
+      try{
+        return await this.awaitReply(this.pending,id,oscMessage('/sync',[i(id)]),{signal,timeoutMs});
+      }catch(error){
+        if(signal?.aborted||attempt===retries||!/did not respond to \/sync/.test(error.message))throw error;
+        await new Promise(resolve=>setTimeout(resolve,30));
+      }
+    }
   }
   readSamples(bufferId,start,count,{signal,timeoutMs}={}){
     if(!Number.isInteger(bufferId)||bufferId<0||!Number.isInteger(start)||start<0||
@@ -167,7 +177,10 @@ export class NativeBufferTransport{
         this.send(packet);packets++;sent=offset+count;
         // A /synced response only confirms packets through the preceding
         // /sync. Do not report queued bytes as acknowledged by scsynth.
-        if(packets%12===0){
+        // Yield to the browser and synthesis worker so their message queues
+        // can drain before another batch is submitted.
+        if(packets%4===0)await new Promise(resolve=>setTimeout(resolve,0));
+        if(packets%8===0){
           await this.sync({signal});
           acknowledged=sent;report();
           onProgress?.(Math.min(0.98,0.98*acknowledged/total));
