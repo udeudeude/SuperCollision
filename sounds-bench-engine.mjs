@@ -1115,7 +1115,7 @@ load.addEventListener('click',async()=>{
   const cancelled=controller.signal.aborted;
   const message=cancelled?'Instrument creation cancelled. Your recording is unchanged.':
    /allocation failed|did not respond to \/sync/i.test(error.message)?
-   'SuperCollider did not acknowledge its buffer. The original is safe and playable above. Restart Sounds before retrying.':
+   'SuperCollider did not acknowledge the sample transfer after a bounded retry. The original is safe and playable above. Retry Make Instrument; if the engine remains unresponsive, use Restart Audio Engine.':
    error.message;
   announce('Sample transfer '+(cancelled?'cancelled':'failed')+': '+error.message);
   sampleActivity(message,false,cancelled?'info':'error');
